@@ -1,0 +1,103 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (C) 2026 Waseem Anjum */
+
+@import "@fontsource/chivo/400.css";
+@import "@fontsource/chivo/600.css";
+@import "@fontsource/chivo/700.css";
+@import "@fontsource/chivo-mono/400.css";
+@import "@fontsource/chivo-mono/500.css";
+@import "@fontsource/chivo-mono/600.css";
+@import "tailwindcss";
+
+:root {
+  --ply: #dabf94;
+  --ply-deep: #c8a677;
+  --ply-line: #b18a58;
+  --ply-ink: #2b2115;
+  --ply-soft: #594527;
+  --film: #eef0ed;
+  --film-deep: #e3e6e1;
+  --sheet: #fbfcfa;
+  --graphite: #262523;
+  --pencil: #5d5b55;
+  --rule: #d3d5cf;
+  --edge: #a3a59e;
+  --chalk: #1d5a9f;
+  --chalk-deep: #15467f;
+  --chalk-wash: #dce7f3;
+  --on-chalk: #ffffff;
+  --red: #a8331f;
+  --red-wash: #f6e2dc;
+  --done: #33683a;
+  --shade: 38 30 18;
+  --edge-1: #ecd6b0;
+  --edge-2: #a97f4c;
+  --edge-3: #dcbd8d;
+  --edge-4: #8f6a3d;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --ply: #3b2c20;
+  --ply-deep: #513d2c;
+  --ply-line: #6d533a;
+  --ply-ink: #f1e6d3;
+  --ply-soft: #cdb797;
+  --film: #1c1b19;
+  --film-deep: #161513;
+  --sheet: #272622;
+  --graphite: #ece7dc;
+  --pencil: #aaa498;
+  --rule: #3c3a35;
+  --edge: #6b675e;
+  --chalk: #8dbcec;
+  --chalk-deep: #a9cef3;
+  --chalk-wash: #28394b;
+  --on-chalk: #10202f;
+  --red: #f0917c;
+  --red-wash: #45271f;
+  --done: #92c795;
+  --shade: 0 0 0;
+  --edge-1: #8a6a48;
+  --edge-2: #4d3826;
+  --edge-3: #75583a;
+  --edge-4: #2e2117;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-ply: var(--ply);
+  --color-ply-deep: var(--ply-deep);
+  --color-ply-line: var(--ply-line);
+  --color-ply-ink: var(--ply-ink);
+  --color-ply-soft: var(--ply-soft);
+  --color-film: var(--film);
+  --color-film-deep: var(--film-deep);
+  --color-sheet: var(--sheet);
+  --color-graphite: var(--graphite);
+  --color-pencil: var(--pencil);
+  --color-rule: var(--rule);
+  --color-edge: var(--edge);
+  --color-chalk: var(--chalk);
+  --color-chalk-deep: var(--chalk-deep);
+  --color-chalk-wash: var(--chalk-wash);
+  --color-on-chalk: var(--on-chalk);
+  --color-red: var(--red);
+  --color-red-wash: var(--red-wash);
+  --color-done: var(--done);
+  --font-sans: "Chivo", "Segoe UI", sans-serif;
+  --font-mono: "Chivo Mono", Consolas, monospace;
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 12px;
+  --text-sm--line-height: 16px;
+  --text-base: 13px;
+  --text-base--line-height: 18px;
+  --text-lg: 15px;
+  --text-lg--line-height: 20px;
+  --text-xl: 20px;
+  --text-xl--line-height: 26px;
+  --radius-sm: 2px;
+  --radius: 2px;
+  --radius-md: 3px;
+}

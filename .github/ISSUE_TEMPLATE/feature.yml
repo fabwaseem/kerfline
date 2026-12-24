@@ -1,0 +1,15 @@
+name: An idea
+description: Something Kerfline should do or do better
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do in the workshop?
+      description: The job and what gets in the way help more than a finished solution.
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: How do you do it today?

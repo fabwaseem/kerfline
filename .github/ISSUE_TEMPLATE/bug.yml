@@ -1,0 +1,32 @@
+name: Something is wrong
+description: A mistake in a plan, a crash, or anything that does not work
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what did you get?
+    validations:
+      required: true
+  - type: textarea
+    id: job
+    attributes:
+      label: Parts and stock
+      description: For a wrong or poor plan, the parts list as CSV and the size of the sheets. Remove clients' names first.
+      render: text
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options: [Windows, macOS, Linux]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Kerfline's version is under Settings, About. Add the version of your system.
+      placeholder: Kerfline 0.1.0, Windows 11
+    validations:
+      required: true

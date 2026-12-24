@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<meta name="referrer" content="no-referrer">
+<title>Cutting plan</title>
+<style>
+:root{color-scheme:light dark;--film:#eef0ed;--sheet:#fbfcfa;--ink:#262523;--soft:#5d5b55;--rule:#d3d5cf;--chalk:#1d5a9f;--on:#fff;--done:#33683a;--wood:#dfc597;--off:#cfd2cb}
+@media (prefers-color-scheme:dark){:root{--film:#1c1b19;--sheet:#262522;--ink:#ece7dc;--soft:#aaa498;--rule:#3c3a35;--chalk:#8dbcec;--on:#14202c;--done:#92c795;--wood:#b9986a;--off:#3a3833}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:var(--film);color:var(--ink);font:17px/1.35 system-ui,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{display:flex;align-items:center;gap:8px;padding:8px;background:var(--sheet);border-bottom:1px solid var(--rule)}
+header div{flex:1;min-width:0;text-align:center}
+header b{display:block;font-size:18px}
+header span{display:block;color:var(--soft);font-size:15px;line-height:1.25}
+button{font:inherit;color:inherit;background:var(--sheet);border:1px solid var(--rule);border-radius:3px;min-width:52px;min-height:52px;cursor:pointer}
+button:disabled{opacity:.4}
+button:focus-visible{outline:3px solid var(--chalk);outline-offset:2px}
+main{flex:1;min-height:0;display:flex;flex-direction:column}
+#draw{flex:1;min-height:120px;padding:10px}
+svg{width:100%;height:100%;display:block}
+#say{padding:6px 16px 0}
+#say p{margin:0}
+.n{color:var(--soft)}
+.w{font-weight:700;font-size:26px}
+.f{font:600 min(19vw,92px)/1 ui-monospace,Consolas,monospace;color:var(--chalk);white-space:nowrap}
+.g{min-height:48px;padding-top:6px!important;font-size:19px}
+footer{display:flex;gap:8px;padding:12px 16px 16px}
+footer #ok{flex:1;min-height:68px;background:var(--chalk);color:var(--on);border-color:transparent;font-weight:700;font-size:22px}
+footer #un{min-width:76px;font-size:24px}
+#note{padding:0 16px 10px;color:var(--soft);font-size:14px;margin:0}
+@media (orientation:landscape) and (min-width:700px){main{flex-direction:row}#side{width:38%;min-width:300px;display:flex;flex-direction:column;justify-content:center;background:var(--sheet);border-left:1px solid var(--rule)}}
+</style>
+</head>
+<body>
+<header><button id="prev" aria-label="Sheet before">&#9664;</button><div><b id="no"></b><span id="what"></span></div><button id="next" aria-label="Next sheet">&#9654;</button></header>
+<main><div id="draw"></div><div id="side"><div id="say" aria-live="polite"></div><footer><button id="un" aria-label="Undo the last cut">&#8630;</button><button id="ok"></button></footer><p id="note" hidden>This browser does not keep the ticks once the page is closed.</p></div></main>
+<script>
+"use strict";
+const D = /*DATA*/;
+const el = (id) => document.getElementById(id);
+let ticks = D.sheets.map((s) => s.done), at = 0;
+try {
+  const old = JSON.parse(localStorage.getItem(D.key) || "null");
+  if (Array.isArray(old) && old.length === ticks.length)
+    ticks = old.map((n, i) => Math.max(D.sheets[i].done, Math.min(D.sheets[i].cuts.length, Number(n) || 0)));
+  localStorage.setItem(D.key, JSON.stringify(ticks));
+} catch { el("note").hidden = false; }
+const keep = () => { try { localStorage.setItem(D.key, JSON.stringify(ticks)); } catch {} };
+const over = (i) => ticks[i] >= D.sheets[i].cuts.length;
+at = Math.max(0, D.sheets.findIndex((_, i) => !over(i)));
+document.title = D.name;
+const NS = "http://www.w3.org/2000/svg";
+const put = (to, tag, a, text) => {
+  const n = document.createElementNS(NS, tag);
+  for (const k in a) n.setAttribute(k, a[k]);
+  if (text !== undefined) n.textContent = text;
+  to.append(n);
+  return n;
+};
+function line(cls, text) { const p = document.createElement("p"); p.className = cls; p.textContent = text; return p; }
+function show() {
+  const s = D.sheets[at], n = ticks[at], c = s.cuts[n];
+  el("no").textContent = s.no;
+  el("what").textContent = s.title;
+  el("prev").disabled = at === 0;
+  el("next").disabled = at === D.sheets.length - 1;
+  el("un").disabled = n <= s.done;
+  const tall = s.w < s.l * 0.08, W = tall ? s.l * 0.12 : s.w, m = s.l * 0.012;
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", `${-m} ${-m} ${s.l + 2 * m} ${W + 2 * m}`);
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", `${s.title}, ${n} of ${s.cuts.length} cuts made`);
+  const box = (r) => (tall ? { x: r[0], y: 0, width: r[2], height: W } : { x: r[0], y: r[1], width: r[2], height: r[3] });
+  const thin = s.l / 500;
+  put(svg, "rect", { ...box([0, 0, s.l, s.w]), fill: "var(--off)" });
+  for (const p of s.parts) {
+    const b = box(p.r), up = b.height > b.width * 1.4;
+    put(svg, "rect", { ...b, fill: "var(--wood)", stroke: "#4b3a20", "stroke-width": thin });
+    const [w, h] = up ? [b.height, b.width] : [b.width, b.height];
+    const f = Math.min(h / 3.2, w / (0.62 * Math.max(p.n.length, p.s.length)), s.l / 30);
+    if (f > s.l / 160) {
+      const x = b.x + b.width / 2, y = b.y + b.height / 2;
+      const g = put(svg, "g", { transform: `translate(${x} ${y})${up ? " rotate(-90)" : ""}`, "text-anchor": "middle", fill: "#262019", "font-size": f });
+      put(g, "text", { y: -f * 0.15, "font-weight": 600 }, p.n);
+      put(g, "text", { y: f * 1.05 }, p.s);
+    }
+  }
+  s.cuts.forEach((k, i) => {
+    if (i > n) return;
+    const b = box(k.at);
+    if (i < n) put(svg, "rect", { ...b, width: Math.max(b.width, thin), height: Math.max(b.height, thin), fill: "var(--film)" });
+  });
+  if (c) {
+    const b = box(c.p);
+    put(svg, "path", { d: `M${-m} ${-m}H${s.l + m}V${W + m}H${-m}ZM${b.x} ${b.y}V${b.y + b.height}H${b.x + b.width}V${b.y}Z`, fill: "var(--film)", "fill-opacity": 0.62, "fill-rule": "evenodd" });
+    const k = box(c.at), fat = s.l / 160;
+    const across = c.x || tall;
+    put(svg, "rect", across ? { x: k.x + k.width / 2 - fat / 2, y: k.y, width: fat, height: k.height, fill: "#1d5a9f" } : { x: k.x, y: k.y + k.height / 2 - fat / 2, width: k.width, height: fat, fill: "#1d5a9f" });
+  }
+  el("draw").replaceChildren(svg);
+  const all = D.sheets.every((_, i) => over(i));
+  el("say").replaceChildren(
+    ...(c
+      ? [line("n", `Cut ${n + 1} of ${s.cuts.length}`), line("w", c.w), line("f", c.f), line("g", c.g ? `Frees ${c.g}` : "")]
+      : [line("w", all ? "Everything is cut" : "Sheet done"), line("g", all ? "Tick the job off in Kerfline as well." : "")]),
+  );
+  el("ok").textContent = c ? "Cut made" : all ? "Done" : "Next sheet";
+  el("ok").disabled = !c && all;
+}
+el("ok").onclick = () => {
+  if (!over(at)) ticks[at]++;
+  else for (let i = 1; i <= D.sheets.length; i++) if (!over((at + i) % D.sheets.length)) { at = (at + i) % D.sheets.length; break; }
+  keep(); show();
+};
+el("un").onclick = () => { if (ticks[at] > D.sheets[at].done) ticks[at]--; keep(); show(); };
+el("prev").onclick = () => { at--; show(); };
+el("next").onclick = () => { at++; show(); };
+show();
+</script>
+</body>
+</html>
