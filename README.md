@@ -49,7 +49,7 @@ Everything is on the [releases page](https://github.com/fabwaseem/kerfline/relea
 | System | File |
 | --- | --- |
 | Windows 10 and 11, 64-bit | `Kerfline_…_x64-setup.exe` |
-| macOS 13.3 or newer, Apple silicon | `Kerfline_…_aarch64.dmg` |
+| macOS | Not in 0.1.0: no Mac build machine was free |
 | Linux, 64-bit | `.AppImage`, `.deb` or `.rpm` |
 
 There is no build for Intel Macs yet, but you can [build it yourself](#build-it-yourself).
